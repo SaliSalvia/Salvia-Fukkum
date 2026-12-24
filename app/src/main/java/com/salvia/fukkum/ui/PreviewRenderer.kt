@@ -22,11 +22,17 @@ object PreviewRenderer {
         type: Int
     ) {
         val ctx = binding.root.context
-        val displayTitle = senderName.ifBlank { senderNumber.ifBlank { "دوست صمیمی" } }
+        val displayTitle = senderName.ifBlank {
+            senderNumber.ifBlank { ctx.getString(R.string.preview_default_name) }
+        }
         val displaySubtitle = when {
             senderName.isNotBlank() && senderNumber.isNotBlank() && senderName != senderNumber ->
                 senderNumber
-            else -> if (type == Telephony.Sms.MESSAGE_TYPE_INBOX) "پیامک دریافتی" else "پیش‌نمایش"
+            else -> if (type == Telephony.Sms.MESSAGE_TYPE_INBOX) {
+                ctx.getString(R.string.preview_sub_inbox)
+            } else {
+                ctx.getString(R.string.preview_sub_other)
+            }
         }
 
         binding.txtPreviewSenderName.text = displayTitle
@@ -38,7 +44,7 @@ object PreviewRenderer {
         binding.txtPreviewAvatar.background = avatarBg
 
         binding.txtPreviewBody.text = body.ifBlank {
-            "متن پیامک شوخی یا آزمایشی اینجا نمایش داده می‌شود…"
+            ctx.getString(R.string.preview_default_body)
         }
         binding.txtPreviewTime.text = DateTimeUtils.formatBubbleTime(timestamp)
 

@@ -1,12 +1,26 @@
-*.iml
-.gradle
-/local.properties
-/.idea/
-.DS_Store
-/build/
-/captures/
+# Gradle & Build outputs
+.gradle/
+build/
+app/build/
+.kotlin/
+.build-outputs/
+captures/
 .externalNativeBuild/
 .cxx/
+
+# IDE & OS files
+*.iml
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local configs & secrets
 local.properties
+.env
+*.jks
+*.keystore
+debug.keystore.base64
+
+# Built packages
 *.apk
 *.aab

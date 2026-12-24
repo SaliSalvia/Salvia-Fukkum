@@ -62,7 +62,7 @@ object DateTimeUtils {
 
     fun avatarInitial(label: String): String {
         val cleaned = label.trim()
-        if (cleaned.isEmpty()) return "؟"
+        if (cleaned.isEmpty()) return "?"
         val first = cleaned.first()
         return if (first.isLetter()) first.uppercaseChar().toString() else "#"
     }

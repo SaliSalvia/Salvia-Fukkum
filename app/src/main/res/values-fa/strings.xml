@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Salvia-Fukkum</string>
+    <string name="app_subtitle">استودیوی پیامک شوخی و تست</string>
+
+    <!-- Navigation -->
+    <string name="nav_create">ساخت پیامک</string>
+    <string name="nav_history">تاریخچه</string>
+    <string name="nav_guide">تنظیمات</string>
+
+    <!-- Header Mode Pills -->
+    <string name="mode_real">حالت واقعی</string>
+    <string name="mode_sim">حالت جایگزین</string>
+
+    <!-- Default SMS Status -->
+    <string name="status_default_active_title">حالت پیامک واقعی سیستم فعال است</string>
+    <string name="status_default_active_desc">پیامک‌ها با زنجیره فال‌بک چندمرحله‌ای مستقیماً در صندوق اندروید ثبت می‌شوند.</string>
+    <string name="status_default_inactive_title">حالت فال‌بک و اعلان واقعی فعال است</string>
+    <string name="status_default_inactive_desc">سازگار با اندروید ۸ تا ۱۶ و هایپراواس. برای ثبت در صندوق سیستم، برنامه را موقتاً پیش‌فرض کنید.</string>
+    <string name="btn_set_default">فعال‌سازی</string>
+    <string name="btn_restore_default">بازگرداندن پیش‌فرض</string>
+
+    <!-- Composer -->
+    <string name="section_preview">پیش‌نمایش زنده پیامک</string>
+    <string name="preview_default_name">دوست صمیمی</string>
+    <string name="preview_default_body">پیش‌نمایش متن پیامک شوخی یا آزمایشی اینجا نمایش داده می‌شود…</string>
+    <string name="preview_sub_inbox">پیامک دریافتی</string>
+    <string name="preview_sub_other">پیش‌نمایش</string>
+    <string name="btn_fullscreen_preview">پیش‌نمایش تمام‌صفحه</string>
+
+    <string name="section_templates">ایده‌های شوخی آماده</string>
+    <string name="tpl_pizza_label">دعوت به پیتزا</string>
+    <string name="tpl_pizza_name">شورای دوستان</string>
+    <string name="tpl_pizza_body">تبریک! قرعه‌کشی انجام شد و امشب پیتزای کل جمع مهمون توئه! تا ۳۰ دقیقه دیگه لوکیشن می‌رسه.</string>
+
+    <string name="tpl_mars_label">پیام از فضا</string>
+    <string name="tpl_mars_name">ایستگاه مریخ</string>
+    <string name="tpl_mars_body">سیگنال شما از ایستگاه فضایی مریخ دریافت شد! لطفاً برای تحویل بسته‌ی شوخی ناشناس آماده باشید.</string>
+
+    <string name="tpl_surprise_label">سوپرایز دوستانه</string>
+    <string name="tpl_surprise_name">رفیق صمیمی</string>
+    <string name="tpl_surprise_body">فوری! یه داستان خیلی خنده‌دار دارم که فقط خودت باید بشنوی. همین الان بهم زنگ بزن!</string>
+
+    <string name="tpl_cat_label">گربه گرسنه</string>
+    <string name="tpl_cat_name">گربه خونه</string>
+    <string name="tpl_cat_body">میو! ظرف غذام خالی شده. اگر تا ساعت ۸ برنگردی، کنترل تلویزیون رو قایم می‌کنم!</string>
+
+    <string name="tpl_movie_label">شب کمدی</string>
+    <string name="tpl_movie_name">سینما کمدی</string>
+    <string name="tpl_movie_body">یادآوری شوخی: رزرو ۲ صندلی ردیف اول برای ماراتن کمدی امشب ثبت شد. پاپ‌کورن یادت نره!</string>
+
+    <string name="section_type">نوع پیامک</string>
+    <string name="section_sender">مشخصات فرستنده</string>
+    <string name="section_datetime">زمان و تاریخ پیامک</string>
+    <string name="section_body">متن پیامک</string>
+    <string name="section_options">ارسال، فال‌بک هایپراواس و زمان‌بندی</string>
+
+    <string name="type_inbox">دریافتی</string>
+    <string name="type_sent">ارسالی</string>
+    <string name="type_draft">پیش‌نویس</string>
+    <string name="type_failed">ناموفق</string>
+
+    <string name="sender_mode_number">فقط شماره</string>
+    <string name="sender_mode_name">نام نمایشی</string>
+    <string name="sender_mode_both">نام و شماره</string>
+
+    <string name="hint_sender_name">نام فرستنده (مثلاً: رئیس، دوست صمیمی)</string>
+    <string name="hint_sender_number">شماره یا شناسه (مثلاً: 09123456789 یا Friend)</string>
+    <string name="hint_message_body">متن پیامک شوخی یا آزمایشی را بنویسید…</string>
+
+    <string name="segment_counter_format">%1$d / %2$d • %3$d پیامک (%4$s)</string>
+    <string name="encoding_unicode">یونیکد</string>
+    <string name="encoding_gsm">لاتین</string>
+
+    <string name="quick_now">الان</string>
+    <string name="quick_5m">۵ دقیقه پیش</string>
+    <string name="quick_1h">۱ ساعت پیش</string>
+    <string name="quick_yesterday">دیروز</string>
+    <string name="btn_pick_date">انتخاب تاریخ</string>
+    <string name="btn_pick_time">انتخاب ساعت</string>
+
+    <string name="option_notification">ارسال اعلان واقعی (Notification)</string>
+    <string name="option_sound_vibrate">پخش صدای اعلان و لرزش</string>
+    <string name="option_unread">ذخیره به‌عنوان خوانده‌نشده</string>
+    <string name="label_sim_slot">اسلات سیم‌کارت (پشتیبانی دوسیم‌کارت):</string>
+    <string name="sim_auto">خودکار</string>
+    <string name="sim_1">سیم ۱</string>
+    <string name="sim_2">سیم ۲</string>
+    <string name="label_delay">تأخیر در دریافت (مناسب شوخی):</string>
+    <string name="delay_now">فوری</string>
+    <string name="delay_5s">۵ ثانیه</string>
+    <string name="delay_10s">۱۰ ثانیه</string>
+    <string name="delay_30s">۳۰ ثانیه</string>
+    <string name="delay_60s">۶۰ ثانیه</string>
+
+    <string name="btn_generate_now">ساخت پیامک</string>
+    <string name="btn_schedule_sms">زمان‌بندی پیامک (%1$d ثانیه)</string>
+    <string name="btn_cancel_schedule">لغو</string>
+    <string name="scheduled_countdown">پیامک زمان‌بندی‌شده تا %1$d ثانیه دیگر اجرا می‌شود…</string>
+    <string name="toast_scheduled">پیامک برای %1$d ثانیه دیگر زمان‌بندی شد. می‌توانید برنامه را ببندید!</string>
+    <string name="toast_schedule_cancelled">زمان‌بندی پیامک لغو شد.</string>
+    <string name="error_sender_required">لطفاً شماره یا نام فرستنده را وارد کنید.</string>
+    <string name="error_body_required">لطفاً متن پیامک را وارد کنید.</string>
+
+    <!-- Results & Strategy Labels -->
+    <string name="strategy_system_full">دیتابیس سیستم (کامل)</string>
+    <string name="strategy_system_generic">دیتابیس سیستم (فال‌بک امن)</string>
+    <string name="strategy_system_minimal">دیتابیس سیستم (فال‌بک حداقلی)</string>
+    <string name="strategy_local_fallback">شبیه‌ساز محلی + اعلان واقعی</string>
+    <string name="msg_inserted_system_verified">در صندوق پیامک اندروید ثبت و تأیید شد (%1$s).</string>
+    <string name="msg_inserted_local">با متد فال‌بک ذخیره شد (%1$s). اعلان و پیش‌نمایش تمام‌صفحه آماده است!</string>
+    <string name="msg_deleted_ok">پیامک حذف شد.</string>
+    <string name="msg_deleted_system_fail">از تاریخچه محلی حذف شد. برای حذف از صندوق سیستم، برنامه را پیش‌فرض کنید.</string>
+    <string name="msg_notification_sent">اعلان آزمایشی ارسال شد.</string>
+    <string name="msg_notif_enabled">اجازه نمایش اعلان‌ها فعال شد.</string>
+    <string name="msg_notif_already_on">اعلان‌ها روی این نسخه اندروید فعال هستند.</string>
+    <string name="msg_default_role_unavailable">پنجره پیش‌فرض توسط رام/اندروید محدود شده؛ حالت فال‌بک کامل فعال و آماده است.</string>
+    <string name="msg_restore_manual">لطفاً برنامه پیامک قبلی خود را از تنظیمات برنامه‌های پیش‌فرض انتخاب کنید.</string>
+    <string name="msg_settings_opened">صفحه تنظیمات دستگاه باز شد.</string>
+    <string name="msg_settings_unavailable">این میانبر روی نسخه رام دستگاه شما در دسترس نیست.</string>
+    <string name="reason_not_default">برنامه پیش‌فرض پیامک نیست</string>
+    <string name="reason_os_restricted">محدودشده توسط اندروید / هایپراواس</string>
+
+    <!-- History -->
+    <string name="history_empty_title">هنوز پیامکی ساخته نشده</string>
+    <string name="history_empty_desc">اولین پیامک شوخی یا آزمایشی خود را از تب «ساخت پیامک» ایجاد کنید.</string>
+    <string name="history_btn_create">رفتن به ساخت پیامک</string>
+    <string name="history_btn_refresh">به‌روزرسانی</string>
+    <string name="filter_all">همه</string>
+    <string name="filter_system">صندوق سیستم</string>
+    <string name="filter_local">فال‌بک</string>
+    <string name="badge_system">صندوق سیستم</string>
+    <string name="badge_local">فال‌بک محلی</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_notify_again">پخش اعلان</string>
+    <string name="action_reuse">ویرایش و ساخت مجدد</string>
+    <string name="action_fullscreen">پیش‌نمایش تمام‌صفحه</string>
+    <string name="action_close">بستن</string>
+
+    <!-- Full-Screen Preview -->
+    <string name="fullscreen_title">پیام‌ها</string>
+    <string name="fullscreen_input_hint">متن پیامک</string>
+    <string name="fullscreen_today">امروز</string>
+    <string name="fullscreen_delivered">تحویل داده شد</string>
+    <string name="fullscreen_draft">پیش‌نویس</string>
+    <string name="fullscreen_failed">ارسال نشد</string>
+
+    <!-- Guide / Settings -->
+    <string name="guide_lang_title">زبان و جهت نمایش</string>
+    <string name="guide_lang_system">پیش‌فرض سیستم</string>
+    <string name="guide_lang_en">English (LTR)</string>
+    <string name="guide_lang_fa">فارسی (RTL)</string>
+
+    <string name="guide_device_title">عیب‌یابی دستگاه و اندروید ۱۵/۱۶</string>
+    <string name="guide_device_hyperos_note">هایپراواس / MIUI شیائومی شناسایی شد: برای دریافت دقیق اعلان‌های زمان‌بندی‌شده، شروع خودکار، اعلان شناور/صفحه قفل و مصرف باتری «بدون محدودیت» را فعال کنید. در صورت محدودیت اندروید ۱۵/۱۶، فال‌بک چندمرحله‌ای به‌صورت خودکار فعال می‌شود.</string>
+    <string name="guide_device_standard_note">زنجیره فال‌بک چندمرحله‌ای فعال است: دیتابیس کامل → طرح امن → درج حداقلی → اعلان واقعی و پیش‌نمایش تمام‌صفحه.</string>
+    <string name="btn_hyperos_autostart">شروع خودکار</string>
+    <string name="btn_hyperos_perms">اعلان شناور و قفل</string>
+    <string name="btn_battery_settings">بدون محدودیت باتری</string>
+    <string name="btn_default_apps">برنامه‌های پیش‌فرض</string>
+
+    <string name="guide_perms_title">وضعیت دسترسی‌ها و نقش‌ها</string>
+    <string name="guide_role_sms">نقش برنامه پیش‌فرض پیامک</string>
+    <string name="guide_role_sms_desc">لازمه نوشتن مستقیم پیامک در دیتابیس اندروید</string>
+    <string name="guide_role_current_pkg">پیش‌فرض فعلی: %1$s</string>
+    <string name="guide_perm_read">خواندن پیامک (READ_SMS)</string>
+    <string name="guide_perm_read_desc">برای بررسی و مدیریت پیامک‌های ثبت‌شده در سیستم</string>
+    <string name="guide_perm_notif">اعلان‌ها (POST_NOTIFICATIONS)</string>
+    <string name="guide_perm_notif_desc">برای نمایش نوتیفیکیشن واقعی دریافت پیامک در اندروید ۱۳ تا ۱۶</string>
+    <string name="status_active_check">فعال ✓</string>
+    <string name="btn_grant">اعطای دسترسی</string>
+    <string name="guide_test_notif">تست فوری اعلان پیامک</string>
+    <string name="guide_how_title">راهنمای سریع استفاده</string>
+    <string name="guide_how_body">۱. برای ثبت مستقیم در صندوق پیامک اصلی گوشی، دکمه «فعال‌سازی» را بزنید و برنامه را موقتاً پیش‌فرض کنید.\n۲. در اندروید ۱۵/۱۶ یا هایپراواس شیائومی، اگر سیستم اجازه تغییر پیش‌فرض یا نوشتن مستقیم ندهد، متد فال‌بک خودکار با اعلان واقعی MessagingStyle، صدا/لرزش و پیش‌نمایش تمام‌صفحه اجرا می‌شود.\n۳. تأخیر ۵ تا ۶۰ ثانیه‌ای بگذارید تا پس از بستن برنامه ناگهان اعلان پیامک شوخی نمایش داده شود.\n۴. هر زمان خواستید با دکمه «بازگرداندن پیش‌فرض» به برنامه پیامک اصلی برگردید.</string>
+    <string name="guide_disclaimer_title">اطلاعیه شوخی و سرگرمی</string>
+    <string name="guide_disclaimer_body">این برنامه صرفاً جهت شوخی‌های بی‌خطر، سرگرمی و تست توسعه‌دهندگان طراحی شده است. لطفاً از آن برای جعل پیامک‌های بانکی، سازمانی یا کدهای تایید استفاده نکنید.</string>
+
+    <!-- Notification Channel -->
+    <string name="notif_channel_name">پیامک‌های دریافتی (شوخی و تست)</string>
+    <string name="notif_channel_silent_name">اعلان پیامک بی‌صدا</string>
+    <string name="notif_channel_desc">اعلان واقعی برای پیامک‌های ساخته‌شده جهت شوخی و تست</string>
+    <string name="notif_action_mark_read">خوانده شد</string>
+    <string name="test_notif_body">تست موفق! اعلان واقعی پیامک دقیقاً همین‌طوری نمایش داده می‌شه.</string>
+</resources>

@@ -1,103 +1,184 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Salvia-Fukkum</string>
-    <string name="app_subtitle">پیامک‌ساز شوخی و سرگرمی</string>
+    <string name="app_subtitle">Prank &amp; Test SMS Studio</string>
 
     <!-- Navigation -->
-    <string name="nav_create">ساخت پیامک</string>
-    <string name="nav_history">تاریخچه</string>
-    <string name="nav_guide">تنظیمات و راهنما</string>
+    <string name="nav_create">Create</string>
+    <string name="nav_history">History</string>
+    <string name="nav_guide">Settings</string>
+
+    <!-- Header Mode Pills -->
+    <string name="mode_real">System Mode</string>
+    <string name="mode_sim">Fallback Mode</string>
 
     <!-- Default SMS Status -->
-    <string name="status_default_active_title">حالت پیامک واقعی فعال است</string>
-    <string name="status_default_active_desc">پیامک‌ها مستقیماً در صندوق پیامک سیستم ذخیره می‌شوند.</string>
-    <string name="status_default_inactive_title">حالت شبیه‌ساز و اعلان فعال است</string>
-    <string name="status_default_inactive_desc">برای ثبت واقعی در صندوق پیامک گوشی، این برنامه را موقتاً پیش‌فرض کنید.</string>
-    <string name="btn_set_default">فعال‌سازی</string>
-    <string name="btn_restore_default">بازگرداندن پیش‌فرض</string>
+    <string name="status_default_active_title">Real System SMS Mode Active</string>
+    <string name="status_default_active_desc">Messages write directly into Android\'s SMS inbox with multi-step fallback.</string>
+    <string name="status_default_inactive_title">Fallback &amp; Notification Mode Active</string>
+    <string name="status_default_inactive_desc">Works on all Android 8–16 &amp; HyperOS devices. Set as default temporarily for inbox writes.</string>
+    <string name="btn_set_default">Enable</string>
+    <string name="btn_restore_default">Restore Default</string>
 
     <!-- Composer -->
-    <string name="section_preview">پیش‌نمایش زنده پیامک</string>
-    <string name="section_templates">ایده‌های شوخی آماده</string>
-    <string name="section_type">نوع پیامک</string>
-    <string name="section_sender">مشخصات فرستنده</string>
-    <string name="section_datetime">زمان و تاریخ پیامک</string>
-    <string name="section_body">متن پیامک</string>
-    <string name="section_options">تنظیمات نمایش و زمان‌بندی</string>
+    <string name="section_preview">Live SMS Preview</string>
+    <string name="preview_default_name">Best Friend</string>
+    <string name="preview_default_body">Your prank or test SMS preview appears here…</string>
+    <string name="preview_sub_inbox">Incoming SMS</string>
+    <string name="preview_sub_other">Preview</string>
+    <string name="btn_fullscreen_preview">Full-Screen Preview</string>
 
-    <string name="type_inbox">دریافتی</string>
-    <string name="type_sent">ارسالی</string>
-    <string name="type_draft">پیش‌نویس</string>
-    <string name="type_failed">ناموفق</string>
+    <string name="section_templates">Fun Prank Templates</string>
+    <string name="tpl_pizza_label">Pizza Treat</string>
+    <string name="tpl_pizza_name">Friends Council</string>
+    <string name="tpl_pizza_body">Congrats! The group voted and tonight\'s pizza is officially on you. Sending the location in 30 mins!</string>
 
-    <string name="sender_mode_number">فقط شماره</string>
-    <string name="sender_mode_name">نام نمایشی</string>
-    <string name="sender_mode_both">نام و شماره</string>
+    <string name="tpl_mars_label">Mars Signal</string>
+    <string name="tpl_mars_name">Mars Station</string>
+    <string name="tpl_mars_body">Signal confirmed from Mars Orbit Relay 42. Please prepare for an unexpected cosmic prank delivery.</string>
 
-    <string name="hint_sender_name">نام فرستنده (مثلاً: رئیس، دوست صمیمی)</string>
-    <string name="hint_sender_number">شماره یا شناسه (مثلاً: 09123456789 یا Friend)</string>
-    <string name="hint_message_body">متن پیامک شوخی یا آزمایشی را بنویسید…</string>
+    <string name="tpl_surprise_label">Friend Call</string>
+    <string name="tpl_surprise_name">Bestie</string>
+    <string name="tpl_surprise_body">Quick! I have the funniest story ever and you need to hear it right now. Call me back!</string>
 
-    <string name="quick_now">الان</string>
-    <string name="quick_5m">۵ دقیقه پیش</string>
-    <string name="quick_1h">۱ ساعت پیش</string>
-    <string name="quick_yesterday">دیروز</string>
-    <string name="btn_pick_date">انتخاب تاریخ</string>
-    <string name="btn_pick_time">انتخاب ساعت</string>
+    <string name="tpl_cat_label">Hungry Cat</string>
+    <string name="tpl_cat_name">House Cat</string>
+    <string name="tpl_cat_body">Meow. My food bowl is empty. If you are not home by 8 PM, the TV remote mysteriously disappears.</string>
 
-    <string name="option_notification">ارسال اعلان واقعی (Notification)</string>
-    <string name="option_sound_vibrate">پخش صدای اعلان و لرزش</string>
-    <string name="option_unread">ذخیره به‌عنوان خوانده‌نشده</string>
-    <string name="label_delay">تأخیر در دریافت (مناسب شوخی):</string>
-    <string name="delay_now">فوری</string>
-    <string name="delay_5s">۵ ثانیه</string>
-    <string name="delay_10s">۱۰ ثانیه</string>
-    <string name="delay_30s">۳۰ ثانیه</string>
-    <string name="delay_60s">۶۰ ثانیه</string>
+    <string name="tpl_movie_label">Comedy Night</string>
+    <string name="tpl_movie_name">Comedy Club</string>
+    <string name="tpl_movie_body">Prank reminder: 2 front-row seats reserved for tonight\'s comedy marathon. Do not forget the popcorn!</string>
 
-    <string name="btn_generate_now">ساخت پیامک</string>
-    <string name="btn_schedule_sms">زمان‌بندی پیامک</string>
-    <string name="btn_cancel_schedule">لغو زمان‌بندی</string>
-    <string name="error_sender_required">لطفاً شماره یا نام فرستنده را وارد کنید.</string>
-    <string name="error_body_required">لطفاً متن پیامک را وارد کنید.</string>
+    <string name="section_type">Message Type</string>
+    <string name="section_sender">Sender Details</string>
+    <string name="section_datetime">Date &amp; Time</string>
+    <string name="section_body">Message Body</string>
+    <string name="section_options">Delivery, HyperOS Fallback &amp; Timer</string>
 
-    <!-- Results -->
-    <string name="msg_inserted_system">پیامک واقعی در صندوق پیامک سیستم ثبت شد.</string>
-    <string name="msg_inserted_local">در تاریخچه و اعلان محلی ثبت شد (برای صندوق سیستم، برنامه را پیش‌فرض کنید).</string>
-    <string name="msg_deleted_ok">پیامک حذف شد.</string>
-    <string name="msg_deleted_system_fail">حذف از صندوق سیستم نیاز به پیش‌فرض بودن برنامه دارد.</string>
-    <string name="msg_notification_sent">اعلان آزمایشی ارسال شد.</string>
+    <string name="type_inbox">Inbox</string>
+    <string name="type_sent">Sent</string>
+    <string name="type_draft">Draft</string>
+    <string name="type_failed">Failed</string>
+
+    <string name="sender_mode_number">Number Only</string>
+    <string name="sender_mode_name">Display Name</string>
+    <string name="sender_mode_both">Name &amp; Number</string>
+
+    <string name="hint_sender_name">Sender name (e.g. Boss, Bestie)</string>
+    <string name="hint_sender_number">Phone or sender ID (e.g. +15550199 or Friend)</string>
+    <string name="hint_message_body">Write your prank or test SMS text…</string>
+
+    <string name="segment_counter_format">%1$d / %2$d • %3$d SMS (%4$s)</string>
+    <string name="encoding_unicode">Unicode</string>
+    <string name="encoding_gsm">GSM-7</string>
+
+    <string name="quick_now">Now</string>
+    <string name="quick_5m">5 min ago</string>
+    <string name="quick_1h">1 hour ago</string>
+    <string name="quick_yesterday">Yesterday</string>
+    <string name="btn_pick_date">Pick Date</string>
+    <string name="btn_pick_time">Pick Time</string>
+
+    <string name="option_notification">Show Realistic Notification</string>
+    <string name="option_sound_vibrate">Play Sound &amp; Vibration</string>
+    <string name="option_unread">Save as Unread</string>
+    <string name="label_sim_slot">SIM Slot (Dual-SIM compatibility):</string>
+    <string name="sim_auto">Auto</string>
+    <string name="sim_1">SIM 1</string>
+    <string name="sim_2">SIM 2</string>
+    <string name="label_delay">Delivery Delay (great for pranks):</string>
+    <string name="delay_now">Instant</string>
+    <string name="delay_5s">5s</string>
+    <string name="delay_10s">10s</string>
+    <string name="delay_30s">30s</string>
+    <string name="delay_60s">60s</string>
+
+    <string name="btn_generate_now">Create SMS</string>
+    <string name="btn_schedule_sms">Schedule SMS (%1$ds)</string>
+    <string name="btn_cancel_schedule">Cancel</string>
+    <string name="scheduled_countdown">Scheduled SMS triggers in %1$d s…</string>
+    <string name="toast_scheduled">SMS scheduled for %1$d seconds from now. You can minimize the app!</string>
+    <string name="toast_schedule_cancelled">Scheduled SMS cancelled.</string>
+    <string name="error_sender_required">Please enter a sender name or phone number.</string>
+    <string name="error_body_required">Please enter the message text.</string>
+
+    <!-- Results & Strategy Labels -->
+    <string name="strategy_system_full">System DB (Full)</string>
+    <string name="strategy_system_generic">System DB (Safe Fallback)</string>
+    <string name="strategy_system_minimal">System DB (Minimal Fallback)</string>
+    <string name="strategy_local_fallback">Local Simulation + Alert</string>
+    <string name="msg_inserted_system_verified">Created &amp; verified in Android SMS inbox via %1$s.</string>
+    <string name="msg_inserted_local">Saved in Fallback Mode (%1$s). Realistic notification &amp; preview ready!</string>
+    <string name="msg_deleted_ok">Message deleted.</string>
+    <string name="msg_deleted_system_fail">Removed locally. Set as default SMS app to delete from Android inbox.</string>
+    <string name="msg_notification_sent">Test notification sent.</string>
+    <string name="msg_notif_enabled">Notifications enabled.</string>
+    <string name="msg_notif_already_on">Notifications are enabled on this Android version.</string>
+    <string name="msg_default_role_unavailable">Default SMS dialog blocked by OS/ROM; Fallback Mode is ready and active.</string>
+    <string name="msg_restore_manual">Please select your previous SMS app in Android Default Apps settings.</string>
+    <string name="msg_settings_opened">Opened device settings.</string>
+    <string name="msg_settings_unavailable">This shortcut is not available on your device ROM.</string>
+    <string name="reason_not_default">Not default SMS app</string>
+    <string name="reason_os_restricted">Restricted by Android/HyperOS</string>
 
     <!-- History -->
-    <string name="history_empty_title">هنوز پیامکی ساخته نشده</string>
-    <string name="history_empty_desc">اولین پیامک شوخی یا آزمایشی خود را از تب «ساخت پیامک» ایجاد کنید.</string>
-    <string name="history_btn_create">رفتن به ساخت پیامک</string>
-    <string name="history_btn_refresh">به‌روزرسانی</string>
-    <string name="filter_all">همه</string>
-    <string name="filter_system">ثبت در سیستم</string>
-    <string name="filter_local">شبیه‌ساز</string>
-    <string name="badge_system">صندوق سیستم</string>
-    <string name="badge_local">پیش‌نمایش / اعلان</string>
-    <string name="action_delete">حذف</string>
-    <string name="action_notify_again">پخش اعلان</string>
-    <string name="action_reuse">ویرایش و ساخت مجدد</string>
+    <string name="history_empty_title">No messages yet</string>
+    <string name="history_empty_desc">Create your first prank or test SMS from the Create tab.</string>
+    <string name="history_btn_create">Go to Create</string>
+    <string name="history_btn_refresh">Refresh</string>
+    <string name="filter_all">All</string>
+    <string name="filter_system">System DB</string>
+    <string name="filter_local">Fallback</string>
+    <string name="badge_system">System DB</string>
+    <string name="badge_local">Fallback</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_notify_again">Replay Alert</string>
+    <string name="action_reuse">Edit &amp; Reuse</string>
+    <string name="action_fullscreen">Full Preview</string>
+    <string name="action_close">Close</string>
 
-    <!-- Guide -->
-    <string name="guide_perms_title">وضعیت دسترسی‌ها و نقش‌ها</string>
-    <string name="guide_role_sms">نقش برنامه پیش‌فرض پیامک</string>
-    <string name="guide_role_sms_desc">لازمه نوشتن مستقیم پیامک در دیتابیس اندروید</string>
-    <string name="guide_perm_read">دسترسی خواندن پیامک (READ_SMS)</string>
-    <string name="guide_perm_read_desc">برای نمایش و مدیریت پیامک‌های ثبت‌شده</string>
-    <string name="guide_perm_notif">اجازه اعلان‌ها (Notifications)</string>
-    <string name="guide_perm_notif_desc">برای نمایش نوتیفیکیشن واقعی دریافت پیامک</string>
-    <string name="guide_test_notif">تست فوری اعلان پیامک</string>
-    <string name="guide_how_title">راهنمای استفاده سریع</string>
-    <string name="guide_how_body">۱. اگر می‌خواهید پیامک داخل اپلیکیشن اصلی پیامک‌های گوشی ظاهر شود، دکمه «فعال‌سازی» را بزنید و این برنامه را موقتاً پیش‌فرض کنید.\n۲. متن، نام یا شماره فرستنده و زمان دلخواه را تنظیم کنید و دکمه «ساخت پیامک» را بزنید.\n۳. برای شوخی حرفه‌ای‌تر، تأخیر ۱۰ یا ۳۰ ثانیه‌ای بگذارید تا صفحه قفل یا در حال استفاده ناگهان اعلان پیامک بیاید.\n۴. پس از اتمام کار، می‌توانید با دکمه «بازگرداندن پیش‌فرض»، برنامه قبلی پیامک خود را برگردانید.</string>
-    <string name="guide_disclaimer_title">اطلاعیه شوخی و سرگرمی</string>
-    <string name="guide_disclaimer_body">این برنامه صرفاً جهت شوخی‌های بی‌خطر، سرگرمی و تست توسعه‌دهندگان طراحی شده است. لطفاً از آن برای جعل پیامک‌های بانکی، کلاهبرداری یا مزاحمت استفاده نکنید.</string>
+    <!-- Full-Screen Preview -->
+    <string name="fullscreen_title">Messages</string>
+    <string name="fullscreen_input_hint">Text message</string>
+    <string name="fullscreen_today">Today</string>
+    <string name="fullscreen_delivered">Delivered</string>
+    <string name="fullscreen_draft">Draft</string>
+    <string name="fullscreen_failed">Not sent</string>
+
+    <!-- Guide / Settings -->
+    <string name="guide_lang_title">Language &amp; Direction</string>
+    <string name="guide_lang_system">System Default</string>
+    <string name="guide_lang_en">English (LTR)</string>
+    <string name="guide_lang_fa">فارسی (RTL)</string>
+
+    <string name="guide_device_title">Device &amp; Android 15/16 Diagnostics</string>
+    <string name="guide_device_hyperos_note">Xiaomi HyperOS / MIUI detected: Enable Autostart, Floating &amp; Lock-screen notifications, and disable battery restriction for reliable timed prank alerts. If Android 15/16 blocks Default SMS writes, automatic Safe/Minimal &amp; Notification Fallback activates seamlessly.</string>
+    <string name="guide_device_standard_note">Multi-step compatibility fallback is active: Full System DB → Safe Schema → Minimal Insert → Realistic Notification &amp; Full-Screen Simulation.</string>
+    <string name="btn_hyperos_autostart">Autostart</string>
+    <string name="btn_hyperos_perms">Popup &amp; Lock Screen</string>
+    <string name="btn_battery_settings">Battery Unrestricted</string>
+    <string name="btn_default_apps">Default Apps</string>
+
+    <string name="guide_perms_title">Permissions &amp; Roles</string>
+    <string name="guide_role_sms">Default SMS App Role</string>
+    <string name="guide_role_sms_desc">Required to write directly into Android\'s SMS database</string>
+    <string name="guide_role_current_pkg">Current default: %1$s</string>
+    <string name="guide_perm_read">Read SMS (READ_SMS)</string>
+    <string name="guide_perm_read_desc">Allows verifying &amp; managing created system messages</string>
+    <string name="guide_perm_notif">Notifications (POST_NOTIFICATIONS)</string>
+    <string name="guide_perm_notif_desc">Required for realistic incoming SMS alerts on Android 13–16</string>
+    <string name="status_active_check">Active ✓</string>
+    <string name="btn_grant">Grant</string>
+    <string name="guide_test_notif">Send Test SMS Notification</string>
+    <string name="guide_how_title">Quick Guide</string>
+    <string name="guide_how_body">1. To write directly inside your phone\'s real SMS inbox, tap Enable to set Salvia-Fukkum as the default SMS app temporarily.\n2. On Android 15/16 or Xiaomi HyperOS, if the OS restricts default SMS changes, automatic Fallback Mode creates a realistic MessagingStyle alert, sound/vibration, and full-screen SMS preview.\n3. Pick a delay (5–60s) to trigger the prank notification even after minimizing the app.\n4. Tap Restore Default anytime to switch back to your original SMS app.</string>
+    <string name="guide_disclaimer_title">Prank &amp; Entertainment Notice</string>
+    <string name="guide_disclaimer_body">Built strictly for harmless pranks, entertainment, and developer SMS testing. Never use it to impersonate banks, government agencies, or verification codes.</string>
 
     <!-- Notification Channel -->
-    <string name="notif_channel_name">پیامک‌های دریافتی (سرگرمی)</string>
-    <string name="notif_channel_desc">اعلان واقعی برای پیامک‌های ساخته‌شده جهت شوخی و تست</string>
-    <string name="notif_action_mark_read">خوانده شد</string>
+    <string name="notif_channel_name">Incoming SMS (Prank &amp; Test)</string>
+    <string name="notif_channel_silent_name">Silent SMS Alerts</string>
+    <string name="notif_channel_desc">Realistic notification alerts for generated prank and test SMS messages</string>
+    <string name="notif_action_mark_read">Mark as read</string>
+    <string name="test_notif_body">Success! Your realistic incoming SMS notification will look just like this.</string>
 </resources>

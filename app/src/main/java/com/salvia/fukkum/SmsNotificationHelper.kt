@@ -60,7 +60,7 @@ object SmsNotificationHelper {
 
         val silentChannel = NotificationChannel(
             CHANNEL_ID_SILENT,
-            "پیامک‌های بی‌صدا (سرگرمی)",
+            context.getString(R.string.notif_channel_silent_name),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
             description = context.getString(R.string.notif_channel_desc)
@@ -102,7 +102,7 @@ object SmsNotificationHelper {
         }
 
         val notificationId = ((System.currentTimeMillis() and 0x7FFFFFFF).toInt()).coerceAtLeast(1001)
-        val avatarBitmap = createAvatarBitmap(senderDisplay)
+        val avatarBitmap = createAvatarBitmap(senderDisplay.ifBlank { senderAddress })
         val person = Person.Builder()
             .setName(senderDisplay.ifBlank { senderAddress })
             .setKey(senderAddress)
@@ -152,6 +152,7 @@ object SmsNotificationHelper {
                 if (playSoundAndVibrate) NotificationCompat.PRIORITY_HIGH
                 else NotificationCompat.PRIORITY_DEFAULT
             )
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setWhen(timestamp)
             .setShowWhen(true)
             .setAutoCancel(true)

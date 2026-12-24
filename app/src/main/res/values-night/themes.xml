@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.SalviaFukkum" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Base.Theme.SalviaFukkum" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/brand_primary</item>
         <item name="colorOnPrimary">@color/brand_on_primary</item>
         <item name="colorPrimaryContainer">@color/brand_primary_container</item>
@@ -22,8 +22,6 @@
         <item name="colorOutline">@color/surface_outline</item>
         <item name="colorError">@color/status_error</item>
 
-        <item name="android:fontFamily">@font/vazirmatn</item>
-        <item name="fontFamily">@font/vazirmatn</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:statusBarColor">@android:color/transparent</item>

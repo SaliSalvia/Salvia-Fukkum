@@ -9,11 +9,15 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.ContactsContract
+import android.provider.Settings
 import android.provider.Telephony
+import android.telephony.SubscriptionManager
 import androidx.core.content.ContextCompat
+import com.salvia.fukkum.data.InsertStrategy
 import com.salvia.fukkum.data.PrankSmsLocalDb
 import com.salvia.fukkum.data.SmsInsertResult
 import com.salvia.fukkum.data.SmsRecord
+import com.salvia.fukkum.utils.DeviceCompatHelper
 
 object SmsDatabaseHelper {
 
@@ -21,12 +25,16 @@ object SmsDatabaseHelper {
     private const val KEY_PREV_DEFAULT_SMS = "previous_default_sms_pkg"
 
     fun isDefaultSmsApp(context: Context): Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val roleManager = context.getSystemService(RoleManager::class.java)
-            roleManager?.isRoleHeld(RoleManager.ROLE_SMS) == true ||
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val roleManager = context.getSystemService(RoleManager::class.java)
+                roleManager?.isRoleHeld(RoleManager.ROLE_SMS) == true ||
+                    Telephony.Sms.getDefaultSmsPackage(context) == context.packageName
+            } else {
                 Telephony.Sms.getDefaultSmsPackage(context) == context.packageName
-        } else {
-            Telephony.Sms.getDefaultSmsPackage(context) == context.packageName
+            }
+        } catch (_: Exception) {
+            false
         }
     }
 
@@ -38,12 +46,16 @@ object SmsDatabaseHelper {
     }
 
     fun saveOriginalDefaultSmsApp(context: Context) {
-        val current = Telephony.Sms.getDefaultSmsPackage(context)
-        if (!current.isNullOrBlank() && current != context.packageName) {
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit()
-                .putString(KEY_PREV_DEFAULT_SMS, current)
-                .apply()
+        try {
+            val current = Telephony.Sms.getDefaultSmsPackage(context)
+            if (!current.isNullOrBlank() && current != context.packageName) {
+                context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                    .edit()
+                    .putString(KEY_PREV_DEFAULT_SMS, current)
+                    .apply()
+            }
+        } catch (_: Exception) {
+            // Safe ignore on restricted ROMs
         }
     }
 
@@ -53,25 +65,34 @@ object SmsDatabaseHelper {
     }
 
     fun getCurrentDefaultSmsPackage(context: Context): String? {
-        return Telephony.Sms.getDefaultSmsPackage(context)
+        return try {
+            Telephony.Sms.getDefaultSmsPackage(context)
+        } catch (_: Exception) {
+            null
+        }
     }
 
-    fun createRequestDefaultSmsIntent(context: Context): Intent? {
+    /**
+     * Multi-step fallback chain for requesting Default SMS role across Android 8–16 & HyperOS.
+     */
+    fun getDefaultSmsRequestIntents(context: Context): List<Intent> {
         saveOriginalDefaultSmsApp(context)
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        val intents = mutableListOf<Intent>()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val roleManager = context.getSystemService(RoleManager::class.java)
             if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_SMS)) {
-                roleManager.createRequestRoleIntent(RoleManager.ROLE_SMS)
-            } else {
-                Intent(Telephony.Sms.Intents.ACTION_CHANGE_DEFAULT).apply {
-                    putExtra(Telephony.Sms.Intents.EXTRA_PACKAGE_NAME, context.packageName)
-                }
+                runCatching { roleManager.createRequestRoleIntent(RoleManager.ROLE_SMS) }
+                    .getOrNull()?.let { intents.add(it) }
             }
-        } else {
+        }
+        intents.add(
             Intent(Telephony.Sms.Intents.ACTION_CHANGE_DEFAULT).apply {
                 putExtra(Telephony.Sms.Intents.EXTRA_PACKAGE_NAME, context.packageName)
             }
-        }
+        )
+        intents.add(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+        intents.add(DeviceCompatHelper.appDetailsIntent(context))
+        return intents
     }
 
     fun createRestoreDefaultSmsIntent(context: Context): Intent {
@@ -81,13 +102,16 @@ object SmsDatabaseHelper {
                 putExtra(Telephony.Sms.Intents.EXTRA_PACKAGE_NAME, prev)
             }
         } else {
-            Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)
+            Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)
         }
     }
 
     /**
-     * Inserts an SMS into the real Android Telephony database when Default SMS role is held,
-     * and always saves a record in local history so the user can review/manage created items.
+     * Executes a 4-tier Android 15/16 & HyperOS compatible SMS creation pipeline:
+     * 1) SYSTEM_FULL    -> Typed Telephony URI with thread_id, date_sent, person, sub_id
+     * 2) SYSTEM_GENERIC -> Generic Telephony.Sms.CONTENT_URI without optional columns
+     * 3) SYSTEM_MINIMAL -> Minimal core columns (lets TelephonyProvider auto-assign thread_id)
+     * 4) LOCAL_FALLBACK -> Saves locally so realistic notification & full-screen preview still work
      */
     fun createAndRecordSms(
         context: Context,
@@ -96,30 +120,34 @@ object SmsDatabaseHelper {
         body: String,
         timestamp: Long,
         type: Int,
-        markUnread: Boolean
+        markUnread: Boolean,
+        simSlot: Int = 0
     ): SmsInsertResult {
         val effectiveAddress = senderNumber.trim().ifBlank { senderName.trim() }
         val localDb = PrankSmsLocalDb(context)
 
         var systemSmsId: Long? = null
-        var failureReason: String? = null
+        var usedStrategy = InsertStrategy.LOCAL_FALLBACK
+        var verified = false
+        var failureReason = context.getString(R.string.reason_not_default)
 
         if (isDefaultSmsApp(context)) {
-            val sysResult = insertIntoSystemDb(
+            val attempt = insertWithFallbackChain(
                 context = context,
                 address = effectiveAddress,
                 body = body,
                 timestamp = timestamp,
                 type = type,
-                markUnread = markUnread
+                markUnread = markUnread,
+                simSlot = simSlot
             )
-            if (sysResult.isSuccess) {
-                systemSmsId = sysResult.getOrNull()
+            if (attempt != null) {
+                systemSmsId = attempt.first
+                usedStrategy = attempt.second
+                verified = verifySystemSmsExists(context, systemSmsId)
             } else {
-                failureReason = sysResult.exceptionOrNull()?.localizedMessage ?: "خطا در نوشتن در صندوق سیستم"
+                failureReason = context.getString(R.string.reason_os_restricted)
             }
-        } else {
-            failureReason = "برنامه هنوز پیش‌فرض پیامک نیست."
         }
 
         val record = SmsRecord(
@@ -130,74 +158,133 @@ object SmsDatabaseHelper {
             timestamp = timestamp,
             type = type,
             isUnread = if (type == Telephony.Sms.MESSAGE_TYPE_INBOX) markUnread else false,
-            storedInSystem = systemSmsId != null
+            storedInSystem = systemSmsId != null,
+            strategy = usedStrategy,
+            simSlot = simSlot
         )
         val localId = localDb.insert(record)
 
         return if (systemSmsId != null) {
-            SmsInsertResult.SystemSuccess(systemSmsId = systemSmsId, localId = localId)
+            SmsInsertResult.SystemSuccess(
+                systemSmsId = systemSmsId,
+                localId = localId,
+                strategy = usedStrategy,
+                verified = verified
+            )
         } else {
-            SmsInsertResult.LocalFallback(localId = localId, reason = failureReason.orEmpty())
+            SmsInsertResult.LocalFallback(
+                localId = localId,
+                reason = failureReason,
+                strategy = InsertStrategy.LOCAL_FALLBACK
+            )
         }
     }
 
     /**
-     * Direct insert into Android's system SMS ContentProvider.
+     * Tries three progressively simpler ContentResolver insert schemas for max OEM / Android 15–16 compatibility.
      */
-    fun insertIntoSystemDb(
+    fun insertWithFallbackChain(
         context: Context,
         address: String,
         body: String,
         timestamp: Long,
         type: Int,
-        markUnread: Boolean = true
-    ): Result<Long> {
-        return runCatching {
-            val isIncoming = type == Telephony.Sms.MESSAGE_TYPE_INBOX
-            val readFlag = if (isIncoming && markUnread) 0 else 1
-            val seenFlag = if (isIncoming && markUnread) 0 else 1
+        markUnread: Boolean = true,
+        simSlot: Int = 0
+    ): Pair<Long, InsertStrategy>? {
+        val isIncoming = type == Telephony.Sms.MESSAGE_TYPE_INBOX
+        val readFlag = if (isIncoming && markUnread) 0 else 1
+        val seenFlag = if (isIncoming && markUnread) 0 else 1
+        val status = when (type) {
+            Telephony.Sms.MESSAGE_TYPE_FAILED -> Telephony.Sms.STATUS_FAILED
+            Telephony.Sms.MESSAGE_TYPE_DRAFT -> Telephony.Sms.STATUS_NONE
+            else -> Telephony.Sms.STATUS_COMPLETE
+        }
+        val typedUri = when (type) {
+            Telephony.Sms.MESSAGE_TYPE_INBOX -> Telephony.Sms.Inbox.CONTENT_URI
+            Telephony.Sms.MESSAGE_TYPE_SENT -> Telephony.Sms.Sent.CONTENT_URI
+            Telephony.Sms.MESSAGE_TYPE_DRAFT -> Telephony.Sms.Draft.CONTENT_URI
+            else -> Telephony.Sms.CONTENT_URI
+        }
+        val threadId = getOrCreateThreadId(context, address)
+        val subId = resolveSubscriptionId(context, simSlot)
 
-            val status = when (type) {
-                Telephony.Sms.MESSAGE_TYPE_FAILED -> Telephony.Sms.STATUS_FAILED
-                Telephony.Sms.MESSAGE_TYPE_DRAFT -> Telephony.Sms.STATUS_NONE
-                else -> Telephony.Sms.STATUS_COMPLETE
+        // Attempt 1: Full typed insert
+        val fullValues = ContentValues().apply {
+            put(Telephony.Sms.ADDRESS, address)
+            put(Telephony.Sms.BODY, body)
+            put(Telephony.Sms.DATE, timestamp)
+            put(Telephony.Sms.DATE_SENT, timestamp)
+            put(Telephony.Sms.TYPE, type)
+            put(Telephony.Sms.READ, readFlag)
+            put(Telephony.Sms.SEEN, seenFlag)
+            put(Telephony.Sms.STATUS, status)
+            if (threadId > 0L) put(Telephony.Sms.THREAD_ID, threadId)
+            if (subId != null) put(Telephony.Sms.SUBSCRIPTION_ID, subId)
+            findContactIdByNumber(context, address)?.takeIf { it > 0L }?.let {
+                put(Telephony.Sms.PERSON, it)
             }
+        }
+        tryInsert(context, typedUri, fullValues)?.let { id ->
+            return id to InsertStrategy.SYSTEM_FULL
+        }
 
-            val values = ContentValues().apply {
-                put(Telephony.Sms.ADDRESS, address)
-                put(Telephony.Sms.BODY, body)
-                put(Telephony.Sms.DATE, timestamp)
-                put(Telephony.Sms.DATE_SENT, timestamp)
-                put(Telephony.Sms.TYPE, type)
-                put(Telephony.Sms.READ, readFlag)
-                put(Telephony.Sms.SEEN, seenFlag)
-                put(Telephony.Sms.STATUS, status)
+        // Attempt 2: Generic CONTENT_URI without optional person/date_sent/sub_id (HyperOS/OneUI schema fallback)
+        val genericValues = ContentValues().apply {
+            put(Telephony.Sms.ADDRESS, address)
+            put(Telephony.Sms.BODY, body)
+            put(Telephony.Sms.DATE, timestamp)
+            put(Telephony.Sms.TYPE, type)
+            put(Telephony.Sms.READ, readFlag)
+            put(Telephony.Sms.SEEN, seenFlag)
+            if (threadId > 0L) put(Telephony.Sms.THREAD_ID, threadId)
+        }
+        tryInsert(context, Telephony.Sms.CONTENT_URI, genericValues)?.let { id ->
+            return id to InsertStrategy.SYSTEM_GENERIC
+        }
 
-                val threadId = getOrCreateThreadId(context, address)
-                if (threadId > 0L) {
-                    put(Telephony.Sms.THREAD_ID, threadId)
-                }
+        // Attempt 3: Minimal core columns (Android 15/16 strict provider auto-assigns thread_id)
+        val minimalValues = ContentValues().apply {
+            put(Telephony.Sms.ADDRESS, address)
+            put(Telephony.Sms.BODY, body)
+            put(Telephony.Sms.DATE, timestamp)
+            put(Telephony.Sms.TYPE, type)
+            put(Telephony.Sms.READ, readFlag)
+        }
+        tryInsert(context, Telephony.Sms.CONTENT_URI, minimalValues)?.let { id ->
+            return id to InsertStrategy.SYSTEM_MINIMAL
+        }
 
-                // Only write valid numeric contact ID into PERSON column (never a String name).
-                val contactId = findContactIdByNumber(context, address)
-                if (contactId != null && contactId > 0L) {
-                    put(Telephony.Sms.PERSON, contactId)
-                }
+        return null
+    }
+
+    private fun tryInsert(context: Context, uri: Uri, values: ContentValues): Long? {
+        return try {
+            val inserted = context.contentResolver.insert(uri, values) ?: return null
+            val id = ContentUris.parseId(inserted)
+            if (id > 0L) {
+                context.contentResolver.notifyChange(Telephony.Sms.CONTENT_URI, null)
+                id
+            } else {
+                null
             }
+        } catch (_: Exception) {
+            null
+        }
+    }
 
-            val targetUri = when (type) {
-                Telephony.Sms.MESSAGE_TYPE_INBOX -> Telephony.Sms.Inbox.CONTENT_URI
-                Telephony.Sms.MESSAGE_TYPE_SENT -> Telephony.Sms.Sent.CONTENT_URI
-                Telephony.Sms.MESSAGE_TYPE_DRAFT -> Telephony.Sms.Draft.CONTENT_URI
-                Telephony.Sms.MESSAGE_TYPE_FAILED -> Telephony.Sms.CONTENT_URI
-                else -> Telephony.Sms.CONTENT_URI
-            }
-
-            val inserted: Uri = context.contentResolver.insert(targetUri, values)
-                ?: error("پاسخ خالی از سرویس پیامک سیستم")
-
-            context.contentResolver.notifyChange(Telephony.Sms.CONTENT_URI, null)
-            ContentUris.parseId(inserted)
+    fun verifySystemSmsExists(context: Context, systemSmsId: Long): Boolean {
+        return try {
+            val uri = ContentUris.withAppendedId(Telephony.Sms.CONTENT_URI, systemSmsId)
+            context.contentResolver.query(
+                uri,
+                arrayOf(Telephony.Sms._ID),
+                null,
+                null,
+                null
+            )?.use { it.moveToFirst() } ?: false
+        } catch (_: Exception) {
+            false
         }
     }
 
@@ -228,6 +315,25 @@ object SmsDatabaseHelper {
             rows > 0
         } catch (_: Exception) {
             false
+        }
+    }
+
+    private fun resolveSubscriptionId(context: Context, simSlot: Int): Int? {
+        if (simSlot !in 1..2) return null
+        if (ContextCompat.checkSelfPermission(
+                context,
+                android.Manifest.permission.READ_PHONE_STATE
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return null
+        }
+        return try {
+            val manager = context.getSystemService(SubscriptionManager::class.java) ?: return null
+            @Suppress("DEPRECATION")
+            val subs = manager.activeSubscriptionInfoList ?: return null
+            subs.firstOrNull { it.simSlotIndex == simSlot - 1 }?.subscriptionId
+        } catch (_: Exception) {
+            null
         }
     }
 

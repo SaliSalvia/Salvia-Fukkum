@@ -15,6 +15,7 @@ import android.os.Looper
 import android.provider.Telephony
 import android.view.View
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -32,6 +33,8 @@ import com.salvia.fukkum.data.PrankTemplates
 import com.salvia.fukkum.data.SmsInsertResult
 import com.salvia.fukkum.data.SmsRecord
 import com.salvia.fukkum.databinding.ActivityMainBinding
+import com.salvia.fukkum.ui.FullScreenPreviewDialog
+import com.salvia.fukkum.ui.GuideTabController
 import com.salvia.fukkum.ui.PreviewRenderer
 import com.salvia.fukkum.ui.SmsHistoryAdapter
 import com.salvia.fukkum.utils.DateTimeUtils
@@ -45,10 +48,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var historyAdapter: SmsHistoryAdapter
     private lateinit var localDb: PrankSmsLocalDb
+    private lateinit var guideController: GuideTabController
 
     private var selectedDateTime: Calendar = Calendar.getInstance()
     private var selectedType: Int = Telephony.Sms.MESSAGE_TYPE_INBOX
     private var selectedDelaySeconds: Int = 0
+    private var selectedSimSlot: Int = 0
     private var allHistoryItems: List<SmsRecord> = emptyList()
 
     private val countdownHandler = Handler(Looper.getMainLooper())
@@ -71,22 +76,22 @@ class MainActivity : AppCompatActivity() {
     private val defaultSmsRoleLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) {
-        refreshRoleAndPermissionStatus()
+        refreshStatus()
     }
 
     private val readSmsPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) {
-        refreshRoleAndPermissionStatus()
+        refreshStatus()
         loadHistory()
     }
 
     private val notifPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
-        refreshRoleAndPermissionStatus()
+        refreshStatus()
         if (granted) {
-            Toast.makeText(this, "اجازه نمایش اعلان‌ها فعال شد.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.msg_notif_enabled), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -100,13 +105,15 @@ class MainActivity : AppCompatActivity() {
         SmsNotificationHelper.ensureChannels(this)
 
         applyWindowInsets()
+        setupBackNavigation()
         setupNavigation()
         setupComposer()
         setupHistory()
         setupGuide()
         updateLivePreview()
+        updateSegmentCounter("")
         updateDateTimeLabels()
-        refreshRoleAndPermissionStatus()
+        refreshStatus()
         loadHistory()
 
         if (intent?.getBooleanExtra(SmsNotificationHelper.EXTRA_OPEN_HISTORY, false) == true) {
@@ -116,14 +123,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        val filter = IntentFilter(ScheduledSmsReceiver.ACTION_SMS_CREATED)
         ContextCompat.registerReceiver(
             this,
             smsCreatedReceiver,
-            filter,
+            IntentFilter(ScheduledSmsReceiver.ACTION_SMS_CREATED),
             ContextCompat.RECEIVER_NOT_EXPORTED
         )
-        refreshRoleAndPermissionStatus()
+        refreshStatus()
         loadHistory()
         countdownHandler.removeCallbacks(countdownRunnable)
         countdownHandler.post(countdownRunnable)
@@ -135,7 +141,7 @@ class MainActivity : AppCompatActivity() {
         try {
             unregisterReceiver(smsCreatedReceiver)
         } catch (_: Exception) {
-            // Receiver already unregistered
+            // Safe ignore
         }
     }
 
@@ -146,6 +152,19 @@ class MainActivity : AppCompatActivity() {
             binding.bottomNav.updatePadding(bottom = bars.bottom)
             insets
         }
+    }
+
+    private fun setupBackNavigation() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (binding.bottomNav.selectedItemId != R.id.nav_create) {
+                    binding.bottomNav.selectedItemId = R.id.nav_create
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
     }
 
     private fun setupNavigation() {
@@ -159,7 +178,7 @@ class MainActivity : AppCompatActivity() {
             if (item.itemId == R.id.nav_history) {
                 loadHistory()
             } else if (item.itemId == R.id.nav_guide) {
-                refreshRoleAndPermissionStatus()
+                refreshStatus()
             }
             true
         }
@@ -168,17 +187,16 @@ class MainActivity : AppCompatActivity() {
     private fun setupComposer() {
         val c = binding.tabCreate
 
-        // Populate fun prank template chips
         PrankTemplates.items.forEach { tpl ->
             val chip = Chip(this).apply {
-                text = tpl.chipLabel
+                text = getString(tpl.chipLabelRes)
                 isClickable = true
                 isCheckable = false
                 setOnClickListener {
                     c.chipModeBoth.isChecked = true
-                    c.editSenderName.setText(tpl.senderName)
+                    c.editSenderName.setText(getString(tpl.senderNameRes))
                     c.editSenderNumber.setText(tpl.senderNumber)
-                    c.editMessageBody.setText(tpl.body)
+                    c.editMessageBody.setText(getString(tpl.bodyRes))
                     c.toggleMessageType.check(R.id.btnTypeInbox)
                     updateLivePreview()
                 }
@@ -192,6 +210,18 @@ class MainActivity : AppCompatActivity() {
             } else {
                 launchRequestDefaultSms()
             }
+        }
+
+        c.btnFullScreenPreview.setOnClickListener {
+            val (name, number) = currentSenderPair()
+            FullScreenPreviewDialog.show(
+                context = this,
+                senderName = name,
+                senderNumber = number,
+                body = c.editMessageBody.text?.toString().orEmpty(),
+                timestamp = selectedDateTime.timeInMillis,
+                type = selectedType
+            )
         }
 
         c.toggleMessageType.addOnButtonCheckedListener { _, checkedId, isChecked ->
@@ -210,24 +240,26 @@ class MainActivity : AppCompatActivity() {
 
         c.chipGroupSenderMode.setOnCheckedStateChangeListener { _, checkedIds ->
             val id = checkedIds.firstOrNull() ?: R.id.chipModeBoth
-            c.layoutSenderName.visibility =
-                if (id == R.id.chipModeNumber) View.GONE else View.VISIBLE
-            c.layoutSenderNumber.visibility =
-                if (id == R.id.chipModeName) View.GONE else View.VISIBLE
+            c.layoutSenderName.visibility = if (id == R.id.chipModeNumber) View.GONE else View.VISIBLE
+            c.layoutSenderNumber.visibility = if (id == R.id.chipModeName) View.GONE else View.VISIBLE
             updateLivePreview()
+        }
+
+        c.chipGroupSimSlot.setOnCheckedStateChangeListener { _, checkedIds ->
+            selectedSimSlot = when (checkedIds.firstOrNull()) {
+                R.id.chipSim1 -> 1
+                R.id.chipSim2 -> 2
+                else -> 0
+            }
         }
 
         c.editSenderName.doAfterTextChanged { updateLivePreview() }
         c.editSenderNumber.doAfterTextChanged { updateLivePreview() }
         c.editMessageBody.doAfterTextChanged { text ->
-            val info = DateTimeUtils.calculateSmsSegments(text?.toString().orEmpty())
-            val enc = if (info.isUnicode) "فارسی/یونیکد" else "انگلیسی"
-            c.txtSegmentCounter.text =
-                "${info.length} / ${info.perSegmentLimit} • ${info.segments} پیامک ($enc)"
+            updateSegmentCounter(text?.toString().orEmpty())
             updateLivePreview()
         }
 
-        // Quick time presets
         c.chipTimeNow.setOnClickListener { applyTimeOffsetMinutes(0) }
         c.chipTime5m.setOnClickListener { applyTimeOffsetMinutes(-5) }
         c.chipTime1h.setOnClickListener { applyTimeOffsetMinutes(-60) }
@@ -274,7 +306,7 @@ class MainActivity : AppCompatActivity() {
                 else -> 0
             }
             c.btnGenerate.text = if (selectedDelaySeconds > 0) {
-                getString(R.string.btn_schedule_sms) + " (${selectedDelaySeconds}s)"
+                getString(R.string.btn_schedule_sms, selectedDelaySeconds)
             } else {
                 getString(R.string.btn_generate_now)
             }
@@ -283,7 +315,7 @@ class MainActivity : AppCompatActivity() {
         c.btnCancelSchedule.setOnClickListener {
             SmsScheduler.cancel(this)
             updateScheduleBanner()
-            Toast.makeText(this, "زمان‌بندی لغو شد.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.toast_schedule_cancelled), Toast.LENGTH_SHORT).show()
         }
 
         c.btnGenerate.setOnClickListener { handleGenerateSms() }
@@ -295,7 +327,6 @@ class MainActivity : AppCompatActivity() {
             layoutManager = LinearLayoutManager(this@MainActivity)
             adapter = historyAdapter
         }
-
         binding.tabHistory.chipGroupHistoryFilter.setOnCheckedStateChangeListener { _, _ ->
             applyHistoryFilter()
         }
@@ -306,66 +337,44 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupGuide() {
-        val g = binding.tabGuide
-        g.btnGuideRole.setOnClickListener {
-            if (SmsDatabaseHelper.isDefaultSmsApp(this)) {
-                launchRestoreDefaultSms()
-            } else {
-                launchRequestDefaultSms()
-            }
+        guideController = GuideTabController(
+            context = this,
+            binding = binding.tabGuide,
+            onRequestDefaultSms = { launchRequestDefaultSms() },
+            onRestoreDefaultSms = { launchRestoreDefaultSms() },
+            onRequestReadSms = { readSmsPermissionLauncher.launch(Manifest.permission.READ_SMS) },
+            onRequestNotif = { requestNotifPermission() }
+        )
+        guideController.bind()
+    }
+
+    private fun requestNotifPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            Toast.makeText(this, getString(R.string.msg_notif_already_on), Toast.LENGTH_SHORT).show()
         }
-        g.btnGuideReadSms.setOnClickListener {
-            readSmsPermissionLauncher.launch(Manifest.permission.READ_SMS)
-        }
-        g.btnGuideNotif.setOnClickListener {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            } else {
-                Toast.makeText(this, "اعلان‌ها روی این نسخه اندروید فعال هستند.", Toast.LENGTH_SHORT).show()
-            }
-        }
-        g.btnTestNotification.setOnClickListener {
-            if (!SmsNotificationHelper.hasNotificationPermission(this) &&
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-            ) {
-                notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                return@setOnClickListener
-            }
-            SmsNotificationHelper.showIncomingSmsNotification(
-                context = this,
-                senderDisplay = "دوست صمیمی",
-                senderAddress = "09120001122",
-                body = "تست موفق! اعلان واقعی پیامک دقیقاً همین‌طوری نمایش داده می‌شه.",
-                timestamp = System.currentTimeMillis(),
-                playSoundAndVibrate = true
-            )
-            Toast.makeText(this, getString(R.string.msg_notification_sent), Toast.LENGTH_SHORT).show()
-        }
-        g.btnGuideRestoreDefault.setOnClickListener { launchRestoreDefaultSms() }
     }
 
     private fun handleGenerateSms() {
         val c = binding.tabCreate
-        val modeId = c.chipGroupSenderMode.checkedChipId
-        val senderName = if (modeId == R.id.chipModeNumber) "" else c.editSenderName.text?.toString().orEmpty().trim()
-        val senderNumber = if (modeId == R.id.chipModeName) "" else c.editSenderNumber.text?.toString().orEmpty().trim()
+        val (senderName, senderNumber) = currentSenderPair()
         val body = c.editMessageBody.text?.toString().orEmpty().trim()
+        val modeId = c.chipGroupSenderMode.checkedChipId
 
         if (senderName.isBlank() && senderNumber.isBlank()) {
             val target = if (modeId == R.id.chipModeName) c.layoutSenderName else c.layoutSenderNumber
             target.error = getString(R.string.error_sender_required)
             return
-        } else {
-            c.layoutSenderName.error = null
-            c.layoutSenderNumber.error = null
         }
+        c.layoutSenderName.error = null
+        c.layoutSenderNumber.error = null
 
         if (body.isBlank()) {
             c.layoutMessageBody.error = getString(R.string.error_body_required)
             return
-        } else {
-            c.layoutMessageBody.error = null
         }
+        c.layoutMessageBody.error = null
 
         val showNotif = c.switchNotification.isChecked && selectedType == Telephony.Sms.MESSAGE_TYPE_INBOX
         val soundVibrate = c.switchSoundVibrate.isChecked
@@ -389,14 +398,15 @@ class MainActivity : AppCompatActivity() {
                 type = selectedType,
                 markUnread = markUnread,
                 showNotification = showNotif,
-                soundVibrate = soundVibrate
+                soundVibrate = soundVibrate,
+                simSlot = selectedSimSlot
             )
             updateScheduleBanner()
             countdownHandler.removeCallbacks(countdownRunnable)
             countdownHandler.post(countdownRunnable)
             Toast.makeText(
                 this,
-                "پیامک برای $selectedDelaySeconds ثانیه دیگر زمان‌بندی شد. می‌توانید برنامه را ببندید!",
+                getString(R.string.toast_scheduled, selectedDelaySeconds),
                 Toast.LENGTH_LONG
             ).show()
             return
@@ -411,15 +421,17 @@ class MainActivity : AppCompatActivity() {
                     body = body,
                     timestamp = timestamp,
                     type = selectedType,
-                    markUnread = markUnread
+                    markUnread = markUnread,
+                    simSlot = selectedSimSlot
                 )
             }
 
             val (localId, sysId) = when (result) {
                 is SmsInsertResult.SystemSuccess -> {
+                    val strategyName = getString(result.strategy.labelRes())
                     Toast.makeText(
                         this@MainActivity,
-                        getString(R.string.msg_inserted_system),
+                        getString(R.string.msg_inserted_system_verified, strategyName),
                         Toast.LENGTH_LONG
                     ).show()
                     result.localId to result.systemSmsId
@@ -427,7 +439,7 @@ class MainActivity : AppCompatActivity() {
                 is SmsInsertResult.LocalFallback -> {
                     Toast.makeText(
                         this@MainActivity,
-                        getString(R.string.msg_inserted_local),
+                        getString(R.string.msg_inserted_local, result.reason),
                         Toast.LENGTH_LONG
                     ).show()
                     result.localId to -1L
@@ -454,21 +466,27 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showHistoryActionDialog(record: SmsRecord) {
-        val statusLabel = if (record.storedInSystem) {
-            getString(R.string.badge_system)
-        } else {
-            getString(R.string.badge_local)
-        }
-        val subtitle = buildString {
-            append("${record.effectiveAddress} • ${record.typeLabel}\n")
-            append("${DateTimeUtils.formatTimestamp(record.timestamp)} • $statusLabel\n\n")
+        val strategyText = getString(record.strategy.labelRes())
+        val message = buildString {
+            append("${record.effectiveAddress} • ${record.typeLabel(this@MainActivity)}\n")
+            append("${DateTimeUtils.formatTimestamp(record.timestamp)} • $strategyText\n\n")
             append(record.body)
         }
 
         MaterialAlertDialogBuilder(this)
             .setTitle(record.displayTitle)
-            .setMessage(subtitle)
-            .setPositiveButton(getString(R.string.action_notify_again)) { _, _ ->
+            .setMessage(message)
+            .setPositiveButton(getString(R.string.action_fullscreen)) { _, _ ->
+                FullScreenPreviewDialog.show(
+                    context = this,
+                    senderName = record.senderName,
+                    senderNumber = record.senderNumber,
+                    body = record.body,
+                    timestamp = record.timestamp,
+                    type = record.type
+                )
+            }
+            .setNeutralButton(getString(R.string.action_notify_again)) { _, _ ->
                 SmsNotificationHelper.showIncomingSmsNotification(
                     context = this,
                     senderDisplay = record.displayTitle,
@@ -479,22 +497,6 @@ class MainActivity : AppCompatActivity() {
                     localId = record.id,
                     systemSmsId = record.systemSmsId ?: -1L
                 )
-            }
-            .setNeutralButton(getString(R.string.action_reuse)) { _, _ ->
-                val c = binding.tabCreate
-                c.chipModeBoth.isChecked = true
-                c.editSenderName.setText(record.senderName)
-                c.editSenderNumber.setText(record.senderNumber)
-                c.editMessageBody.setText(record.body)
-                val toggleId = when (record.type) {
-                    Telephony.Sms.MESSAGE_TYPE_SENT -> R.id.btnTypeSent
-                    Telephony.Sms.MESSAGE_TYPE_DRAFT -> R.id.btnTypeDraft
-                    Telephony.Sms.MESSAGE_TYPE_FAILED -> R.id.btnTypeFailed
-                    else -> R.id.btnTypeInbox
-                }
-                c.toggleMessageType.check(toggleId)
-                binding.bottomNav.selectedItemId = R.id.nav_create
-                updateLivePreview()
             }
             .setNegativeButton(getString(R.string.action_delete)) { _, _ ->
                 deleteRecord(record)
@@ -507,27 +509,19 @@ class MainActivity : AppCompatActivity() {
             var sysDeleteOk = true
             withContext(Dispatchers.IO) {
                 if (record.storedInSystem && record.systemSmsId != null) {
-                    sysDeleteOk = SmsDatabaseHelper.deleteSystemSms(
-                        this@MainActivity,
-                        record.systemSmsId
-                    )
+                    sysDeleteOk = SmsDatabaseHelper.deleteSystemSms(this@MainActivity, record.systemSmsId)
                 }
                 localDb.deleteById(record.id)
             }
-            val msg = if (sysDeleteOk) {
-                getString(R.string.msg_deleted_ok)
-            } else {
-                getString(R.string.msg_deleted_system_fail)
-            }
-            Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
+            val msgRes = if (sysDeleteOk) R.string.msg_deleted_ok else R.string.msg_deleted_system_fail
+            Toast.makeText(this@MainActivity, getString(msgRes), Toast.LENGTH_SHORT).show()
             loadHistory()
         }
     }
 
     private fun loadHistory() {
         lifecycleScope.launch {
-            val items = withContext(Dispatchers.IO) { localDb.getAll() }
-            allHistoryItems = items
+            allHistoryItems = withContext(Dispatchers.IO) { localDb.getAll() }
             applyHistoryFilter()
         }
     }
@@ -542,9 +536,29 @@ class MainActivity : AppCompatActivity() {
             else -> allHistoryItems
         }
         historyAdapter.submitList(filtered)
-        val isEmpty = filtered.isEmpty()
-        binding.tabHistory.layoutHistoryEmpty.visibility = if (isEmpty) View.VISIBLE else View.GONE
-        binding.tabHistory.recyclerHistory.visibility = if (isEmpty) View.GONE else View.VISIBLE
+        val empty = filtered.isEmpty()
+        binding.tabHistory.layoutHistoryEmpty.visibility = if (empty) View.VISIBLE else View.GONE
+        binding.tabHistory.recyclerHistory.visibility = if (empty) View.GONE else View.VISIBLE
+    }
+
+    private fun currentSenderPair(): Pair<String, String> {
+        val c = binding.tabCreate
+        val modeId = c.chipGroupSenderMode.checkedChipId
+        val name = if (modeId == R.id.chipModeNumber) "" else c.editSenderName.text?.toString().orEmpty().trim()
+        val number = if (modeId == R.id.chipModeName) "" else c.editSenderNumber.text?.toString().orEmpty().trim()
+        return name to number
+    }
+
+    private fun updateSegmentCounter(text: String) {
+        val info = DateTimeUtils.calculateSmsSegments(text)
+        val enc = getString(if (info.isUnicode) R.string.encoding_unicode else R.string.encoding_gsm)
+        binding.tabCreate.txtSegmentCounter.text = getString(
+            R.string.segment_counter_format,
+            info.length,
+            info.perSegmentLimit,
+            info.segments,
+            enc
+        )
     }
 
     private fun applyTimeOffsetMinutes(offsetMinutes: Int) {
@@ -563,16 +577,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateLivePreview() {
-        val c = binding.tabCreate
-        val modeId = c.chipGroupSenderMode.checkedChipId
-        val name = if (modeId == R.id.chipModeNumber) "" else c.editSenderName.text?.toString().orEmpty()
-        val number = if (modeId == R.id.chipModeName) "" else c.editSenderNumber.text?.toString().orEmpty()
-        val body = c.editMessageBody.text?.toString().orEmpty()
+        val (name, number) = currentSenderPair()
         PreviewRenderer.render(
-            binding = c,
+            binding = binding.tabCreate,
             senderName = name,
             senderNumber = number,
-            body = body,
+            body = binding.tabCreate.editMessageBody.text?.toString().orEmpty(),
             timestamp = selectedDateTime.timeInMillis,
             type = selectedType
         )
@@ -583,91 +593,57 @@ class MainActivity : AppCompatActivity() {
         val remainingSec = ((triggerAt - System.currentTimeMillis()) / 1000L).toInt()
         if (triggerAt > 0L && remainingSec >= 0) {
             binding.tabCreate.cardScheduledBanner.visibility = View.VISIBLE
-            binding.tabCreate.txtScheduledCountdown.text =
-                "پیامک زمان‌بندی‌شده تا $remainingSec ثانیه دیگر ارسال می‌شود…"
+            binding.tabCreate.txtScheduledCountdown.text = getString(R.string.scheduled_countdown, remainingSec)
         } else {
             binding.tabCreate.cardScheduledBanner.visibility = View.GONE
         }
     }
 
-    private fun refreshRoleAndPermissionStatus() {
+    private fun refreshStatus() {
         val isDefault = SmsDatabaseHelper.isDefaultSmsApp(this)
-        val hasRead = SmsDatabaseHelper.hasReadSmsPermission(this)
-        val hasNotif = SmsNotificationHelper.hasNotificationPermission(this)
+        val modeColor = ContextCompat.getColor(this, if (isDefault) R.color.status_success else R.color.status_warning)
+        val modeBg = ContextCompat.getColor(this, if (isDefault) R.color.status_success_bg else R.color.status_warning_bg)
 
-        // Header Pill
-        if (isDefault) {
-            binding.txtHeaderModePill.text = "حالت واقعی"
-            binding.txtHeaderModePill.setTextColor(ContextCompat.getColor(this, R.color.status_success))
-            binding.txtHeaderModePill.backgroundTintList = ColorStateList.valueOf(
-                ContextCompat.getColor(this, R.color.status_success_bg)
-            )
-        } else {
-            binding.txtHeaderModePill.text = "شبیه‌ساز"
-            binding.txtHeaderModePill.setTextColor(ContextCompat.getColor(this, R.color.status_warning))
-            binding.txtHeaderModePill.backgroundTintList = ColorStateList.valueOf(
-                ContextCompat.getColor(this, R.color.status_warning_bg)
-            )
-        }
+        binding.txtHeaderModePill.text = getString(if (isDefault) R.string.mode_real else R.string.mode_sim)
+        binding.txtHeaderModePill.setTextColor(modeColor)
+        binding.txtHeaderModePill.backgroundTintList = ColorStateList.valueOf(modeBg)
 
-        // Composer Status Banner
         val c = binding.tabCreate
-        if (isDefault) {
-            c.cardRoleStatus.setCardBackgroundColor(ContextCompat.getColor(this, R.color.status_success_bg))
-            c.cardRoleStatus.strokeColor = ContextCompat.getColor(this, R.color.status_success)
-            c.imgRoleIcon.setImageResource(R.drawable.ic_verified)
-            c.imgRoleIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.status_success))
-            c.txtRoleTitle.text = getString(R.string.status_default_active_title)
-            c.txtRoleDesc.text = getString(R.string.status_default_active_desc)
-            c.btnRoleAction.text = getString(R.string.btn_restore_default)
-        } else {
-            c.cardRoleStatus.setCardBackgroundColor(ContextCompat.getColor(this, R.color.status_warning_bg))
-            c.cardRoleStatus.strokeColor = ContextCompat.getColor(this, R.color.status_warning)
-            c.imgRoleIcon.setImageResource(R.drawable.ic_warning)
-            c.imgRoleIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.status_warning))
-            c.txtRoleTitle.text = getString(R.string.status_default_inactive_title)
-            c.txtRoleDesc.text = getString(R.string.status_default_inactive_desc)
-            c.btnRoleAction.text = getString(R.string.btn_set_default)
-        }
+        c.cardRoleStatus.setCardBackgroundColor(modeBg)
+        c.cardRoleStatus.strokeColor = modeColor
+        c.imgRoleIcon.setImageResource(if (isDefault) R.drawable.ic_verified else R.drawable.ic_warning)
+        c.imgRoleIcon.imageTintList = ColorStateList.valueOf(modeColor)
+        c.txtRoleTitle.text = getString(
+            if (isDefault) R.string.status_default_active_title else R.string.status_default_inactive_title
+        )
+        c.txtRoleDesc.text = getString(
+            if (isDefault) R.string.status_default_active_desc else R.string.status_default_inactive_desc
+        )
+        c.btnRoleAction.text = getString(
+            if (isDefault) R.string.btn_restore_default else R.string.btn_set_default
+        )
 
-        // Guide checklist
-        val g = binding.tabGuide
-        val currentPkg = SmsDatabaseHelper.getCurrentDefaultSmsPackage(this)
-        g.txtGuideRoleDesc.text = if (!currentPkg.isNullOrBlank()) {
-            "پیش‌فرض فعلی: $currentPkg"
-        } else {
-            getString(R.string.guide_role_sms_desc)
-        }
-        g.btnGuideRole.text = if (isDefault) "فعال ✓" else getString(R.string.btn_set_default)
-        g.btnGuideRole.isEnabled = true
-
-        g.btnGuideReadSms.text = if (hasRead) "فعال ✓" else "اعطای دسترسی"
-        g.btnGuideReadSms.isEnabled = !hasRead
-
-        g.btnGuideNotif.text = if (hasNotif) "فعال ✓" else "فعال‌سازی"
-        g.btnGuideNotif.isEnabled = !hasNotif
+        guideController.refreshStatus()
     }
 
     private fun launchRequestDefaultSms() {
-        val intent = SmsDatabaseHelper.createRequestDefaultSmsIntent(this)
-        if (intent != null) {
+        val candidates = SmsDatabaseHelper.getDefaultSmsRequestIntents(this)
+        for (intent in candidates) {
             try {
                 defaultSmsRoleLauncher.launch(intent)
+                return
             } catch (_: Exception) {
-                Toast.makeText(
-                    this,
-                    "تغییر برنامه پیش‌فرض پیامک روی این دستگاه در دسترس نیست؛ می‌توانید از حالت شبیه‌ساز و اعلان واقعی استفاده کنید.",
-                    Toast.LENGTH_LONG
-                ).show()
+                // Try next fallback intent
             }
         }
+        Toast.makeText(this, getString(R.string.msg_default_role_unavailable), Toast.LENGTH_LONG).show()
     }
 
     private fun launchRestoreDefaultSms() {
         try {
             defaultSmsRoleLauncher.launch(SmsDatabaseHelper.createRestoreDefaultSmsIntent(this))
         } catch (_: Exception) {
-            Toast.makeText(this, "لطفاً از تنظیمات اندروید برنامه پیامک قبلی را انتخاب کنید.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.msg_restore_manual), Toast.LENGTH_LONG).show()
         }
     }
 }

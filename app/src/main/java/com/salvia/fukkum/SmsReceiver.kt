@@ -7,7 +7,7 @@ import android.provider.Telephony
 
 /**
  * Receives real incoming SMS when this app is temporarily set as the Default SMS App,
- * persists them into the system SMS inbox, and displays a notification so no real messages are lost.
+ * persists them into the system SMS inbox via our fallback chain, and notifies the user.
  */
 class SmsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -27,7 +27,7 @@ class SmsReceiver : BroadcastReceiver() {
         val timestamp = messages.first().timestampMillis.takeIf { it > 0 }
             ?: System.currentTimeMillis()
 
-        val result = SmsDatabaseHelper.insertIntoSystemDb(
+        val result = SmsDatabaseHelper.insertWithFallbackChain(
             context = context,
             address = sender,
             body = fullBody,
@@ -43,7 +43,7 @@ class SmsReceiver : BroadcastReceiver() {
             body = fullBody,
             timestamp = timestamp,
             playSoundAndVibrate = true,
-            systemSmsId = result.getOrDefault(-1L)
+            systemSmsId = result?.first ?: -1L
         )
     }
 }

@@ -58,7 +58,7 @@ class SmsHistoryAdapter(
             }
             binding.txtItemBody.text = record.body
             binding.txtItemTime.text = DateTimeUtils.formatBubbleTime(record.timestamp)
-            binding.txtItemType.text = record.typeLabel
+            binding.txtItemType.text = "${record.typeLabel(ctx)} • ${ctx.getString(record.strategy.labelRes())}"
 
             if (record.storedInSystem) {
                 binding.txtItemSourceBadge.text = ctx.getString(R.string.badge_system)
