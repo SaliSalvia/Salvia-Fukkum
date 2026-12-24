@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand Palette (aligned with #1D3781 launcher icon) -->
+    <color name="brand_primary">#1D3781</color>
+    <color name="brand_on_primary">#FFFFFF</color>
+    <color name="brand_primary_container">#DCE4FF</color>
+    <color name="brand_on_primary_container">#0A1A4A</color>
+
+    <color name="brand_secondary">#0D9488</color>
+    <color name="brand_on_secondary">#FFFFFF</color>
+    <color name="brand_secondary_container">#CCFBF1</color>
+    <color name="brand_on_secondary_container">#083A35</color>
+
+    <color name="brand_tertiary">#D97706</color>
+    <color name="brand_tertiary_container">#FEF3C7</color>
+    <color name="brand_on_tertiary_container">#78350F</color>
+
+    <!-- Surfaces -->
+    <color name="surface_bg">#F4F6FB</color>
+    <color name="surface_card">#FFFFFF</color>
+    <color name="surface_card_alt">#EDF1FA</color>
+    <color name="surface_outline">#D5DCEB</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+    <color name="text_tertiary">#64748B</color>
+
+    <!-- Status & Semantic -->
+    <color name="status_success">#059669</color>
+    <color name="status_success_bg">#D1FAE5</color>
+    <color name="status_warning">#D97706</color>
+    <color name="status_warning_bg">#FEF3C7</color>
+    <color name="status_error">#DC2626</color>
+    <color name="status_error_bg">#FEE2E2</color>
+
+    <!-- SMS Preview Bubbles -->
+    <color name="bubble_inbox_bg">#E8EEF9</color>
+    <color name="bubble_inbox_text">#0F172A</color>
+    <color name="bubble_sent_bg">#1D3781</color>
+    <color name="bubble_sent_text">#FFFFFF</color>
+    <color name="bubble_draft_bg">#FEF3C7</color>
+    <color name="bubble_draft_text">#78350F</color>
+    <color name="bubble_failed_bg">#FEE2E2</color>
+    <color name="bubble_failed_text">#991B1B</color>
+    <color name="preview_stage_bg">#F8FAFE</color>
+    <color name="nav_bar_bg">#FFFFFF</color>
+</resources>

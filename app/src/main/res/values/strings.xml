@@ -1,3 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Salvia-Fukkum</string>
+    <string name="app_subtitle">پیامک‌ساز شوخی و سرگرمی</string>
+
+    <!-- Navigation -->
+    <string name="nav_create">ساخت پیامک</string>
+    <string name="nav_history">تاریخچه</string>
+    <string name="nav_guide">تنظیمات و راهنما</string>
+
+    <!-- Default SMS Status -->
+    <string name="status_default_active_title">حالت پیامک واقعی فعال است</string>
+    <string name="status_default_active_desc">پیامک‌ها مستقیماً در صندوق پیامک سیستم ذخیره می‌شوند.</string>
+    <string name="status_default_inactive_title">حالت شبیه‌ساز و اعلان فعال است</string>
+    <string name="status_default_inactive_desc">برای ثبت واقعی در صندوق پیامک گوشی، این برنامه را موقتاً پیش‌فرض کنید.</string>
+    <string name="btn_set_default">فعال‌سازی</string>
+    <string name="btn_restore_default">بازگرداندن پیش‌فرض</string>
+
+    <!-- Composer -->
+    <string name="section_preview">پیش‌نمایش زنده پیامک</string>
+    <string name="section_templates">ایده‌های شوخی آماده</string>
+    <string name="section_type">نوع پیامک</string>
+    <string name="section_sender">مشخصات فرستنده</string>
+    <string name="section_datetime">زمان و تاریخ پیامک</string>
+    <string name="section_body">متن پیامک</string>
+    <string name="section_options">تنظیمات نمایش و زمان‌بندی</string>
+
+    <string name="type_inbox">دریافتی</string>
+    <string name="type_sent">ارسالی</string>
+    <string name="type_draft">پیش‌نویس</string>
+    <string name="type_failed">ناموفق</string>
+
+    <string name="sender_mode_number">فقط شماره</string>
+    <string name="sender_mode_name">نام نمایشی</string>
+    <string name="sender_mode_both">نام و شماره</string>
+
+    <string name="hint_sender_name">نام فرستنده (مثلاً: رئیس، دوست صمیمی)</string>
+    <string name="hint_sender_number">شماره یا شناسه (مثلاً: 09123456789 یا Friend)</string>
+    <string name="hint_message_body">متن پیامک شوخی یا آزمایشی را بنویسید…</string>
+
+    <string name="quick_now">الان</string>
+    <string name="quick_5m">۵ دقیقه پیش</string>
+    <string name="quick_1h">۱ ساعت پیش</string>
+    <string name="quick_yesterday">دیروز</string>
+    <string name="btn_pick_date">انتخاب تاریخ</string>
+    <string name="btn_pick_time">انتخاب ساعت</string>
+
+    <string name="option_notification">ارسال اعلان واقعی (Notification)</string>
+    <string name="option_sound_vibrate">پخش صدای اعلان و لرزش</string>
+    <string name="option_unread">ذخیره به‌عنوان خوانده‌نشده</string>
+    <string name="label_delay">تأخیر در دریافت (مناسب شوخی):</string>
+    <string name="delay_now">فوری</string>
+    <string name="delay_5s">۵ ثانیه</string>
+    <string name="delay_10s">۱۰ ثانیه</string>
+    <string name="delay_30s">۳۰ ثانیه</string>
+    <string name="delay_60s">۶۰ ثانیه</string>
+
+    <string name="btn_generate_now">ساخت پیامک</string>
+    <string name="btn_schedule_sms">زمان‌بندی پیامک</string>
+    <string name="btn_cancel_schedule">لغو زمان‌بندی</string>
+    <string name="error_sender_required">لطفاً شماره یا نام فرستنده را وارد کنید.</string>
+    <string name="error_body_required">لطفاً متن پیامک را وارد کنید.</string>
+
+    <!-- Results -->
+    <string name="msg_inserted_system">پیامک واقعی در صندوق پیامک سیستم ثبت شد.</string>
+    <string name="msg_inserted_local">در تاریخچه و اعلان محلی ثبت شد (برای صندوق سیستم، برنامه را پیش‌فرض کنید).</string>
+    <string name="msg_deleted_ok">پیامک حذف شد.</string>
+    <string name="msg_deleted_system_fail">حذف از صندوق سیستم نیاز به پیش‌فرض بودن برنامه دارد.</string>
+    <string name="msg_notification_sent">اعلان آزمایشی ارسال شد.</string>
+
+    <!-- History -->
+    <string name="history_empty_title">هنوز پیامکی ساخته نشده</string>
+    <string name="history_empty_desc">اولین پیامک شوخی یا آزمایشی خود را از تب «ساخت پیامک» ایجاد کنید.</string>
+    <string name="history_btn_create">رفتن به ساخت پیامک</string>
+    <string name="history_btn_refresh">به‌روزرسانی</string>
+    <string name="filter_all">همه</string>
+    <string name="filter_system">ثبت در سیستم</string>
+    <string name="filter_local">شبیه‌ساز</string>
+    <string name="badge_system">صندوق سیستم</string>
+    <string name="badge_local">پیش‌نمایش / اعلان</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_notify_again">پخش اعلان</string>
+    <string name="action_reuse">ویرایش و ساخت مجدد</string>
+
+    <!-- Guide -->
+    <string name="guide_perms_title">وضعیت دسترسی‌ها و نقش‌ها</string>
+    <string name="guide_role_sms">نقش برنامه پیش‌فرض پیامک</string>
+    <string name="guide_role_sms_desc">لازمه نوشتن مستقیم پیامک در دیتابیس اندروید</string>
+    <string name="guide_perm_read">دسترسی خواندن پیامک (READ_SMS)</string>
+    <string name="guide_perm_read_desc">برای نمایش و مدیریت پیامک‌های ثبت‌شده</string>
+    <string name="guide_perm_notif">اجازه اعلان‌ها (Notifications)</string>
+    <string name="guide_perm_notif_desc">برای نمایش نوتیفیکیشن واقعی دریافت پیامک</string>
+    <string name="guide_test_notif">تست فوری اعلان پیامک</string>
+    <string name="guide_how_title">راهنمای استفاده سریع</string>
+    <string name="guide_how_body">۱. اگر می‌خواهید پیامک داخل اپلیکیشن اصلی پیامک‌های گوشی ظاهر شود، دکمه «فعال‌سازی» را بزنید و این برنامه را موقتاً پیش‌فرض کنید.\n۲. متن، نام یا شماره فرستنده و زمان دلخواه را تنظیم کنید و دکمه «ساخت پیامک» را بزنید.\n۳. برای شوخی حرفه‌ای‌تر، تأخیر ۱۰ یا ۳۰ ثانیه‌ای بگذارید تا صفحه قفل یا در حال استفاده ناگهان اعلان پیامک بیاید.\n۴. پس از اتمام کار، می‌توانید با دکمه «بازگرداندن پیش‌فرض»، برنامه قبلی پیامک خود را برگردانید.</string>
+    <string name="guide_disclaimer_title">اطلاعیه شوخی و سرگرمی</string>
+    <string name="guide_disclaimer_body">این برنامه صرفاً جهت شوخی‌های بی‌خطر، سرگرمی و تست توسعه‌دهندگان طراحی شده است. لطفاً از آن برای جعل پیامک‌های بانکی، کلاهبرداری یا مزاحمت استفاده نکنید.</string>
+
+    <!-- Notification Channel -->
+    <string name="notif_channel_name">پیامک‌های دریافتی (سرگرمی)</string>
+    <string name="notif_channel_desc">اعلان واقعی برای پیامک‌های ساخته‌شده جهت شوخی و تست</string>
+    <string name="notif_action_mark_read">خوانده شد</string>
 </resources>
